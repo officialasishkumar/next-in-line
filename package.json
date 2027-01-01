@@ -15,10 +15,11 @@
     "balance": "node tools/balance.ts",
     "deploy": "wrangler deploy",
     "prepare": "npm run build",
-    "e2e": "node tools/e2e.mjs"
+    "e2e": "node tools/e2e.mjs",
+    "inspect": "node tools/inspect.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.2",

@@ -1,0 +1,11 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <!-- Class names are written by TypeScript, which this inspection does not follow. -->
+    <inspection_tool class="CssUnusedSymbol" enabled="false" level="WARNING" enabled_by_default="false" />
+    <!-- A booth is a laptop on its own Wi-Fi, where there is no HTTPS. -->
+    <inspection_tool class="HttpUrlsUsage" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <!-- The project is written in British English. -->
+    <inspection_tool class="GrazieStyle" enabled="false" level="GRAMMAR_ERROR" enabled_by_default="false" />
+  </profile>
+</component>
