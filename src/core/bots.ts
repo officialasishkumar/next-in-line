@@ -11,7 +11,7 @@ interface Mind { style: RunnerStyle; wait: number; dodge: number; seen: number }
 
 export class RunnerBots {
   private minds = new Map<string, Mind>();
-  private rand: Rng;
+  private readonly rand: Rng;
   constructor(rand: Rng) { this.rand = rand; }
 
   private mind(r: Runner): Mind {
@@ -73,7 +73,7 @@ export class GuardBot {
   private target = '';
   private wait = 0;
   private skill: GuardSkill;
-  private rand: Rng;
+  private readonly rand: Rng;
   aim = { x: 0, y: 1, z: 15 };
   constructor(skill: GuardSkill, rand: Rng) { this.skill = skill; this.rand = rand; }
 

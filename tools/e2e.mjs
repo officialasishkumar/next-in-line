@@ -12,14 +12,24 @@ const server = spawn('node', ['dist/booth.mjs'], { env: { ...process.env, PORT: 
 process.on('exit', () => server.kill());
 for (let i = 0; i < 40; i++) { if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 100)); }
 const b = await launch(), outside = [], ok = (s) => console.log('ok   ' + s);
-const open = async (url, ...a) => { const p = await page(b, 'about:blank#/j', ...a); await p.route('**/*', (r) => { const h = new URL(r.request().url()); if (h.protocol.startsWith('http') && ![lan, 'localhost'].includes(h.hostname)) { outside.push(h.href); return r.abort(); } return r.continue(); }); await p.goto(url); return p; };
+const open = async (url, w, h, touch = false, dpr = 1) => { const p = await page(b, 'about:blank#/j', w, h, touch, dpr); await p.route('**/*', (r) => { const h = new URL(r.request().url()); if (h.protocol.startsWith('http') && ![lan, 'localhost'].includes(h.hostname)) { outside.push(h.href); return r.abort(); } return r.continue(); }); await p.goto(url); return p; };
 const stage = (p, s, ms = 90000) => p.waitForFunction((x) => window.nil.booth.stage === x, s, { timeout: ms });
 
 const p = await open(`http://localhost:${port}/?seed=11`, 1440, 810), tv = await open(`http://${lan}:${port}/board`, 1280, 720);
 await p.waitForFunction(() => window.nil?.join());
 const url = await p.evaluate(() => window.nil.join());
 assert.equal(url, `http://${lan}:${port}/j`);
-const read = await p.evaluate(async () => { if (!('BarcodeDetector' in window)) return 'no reader'; const i = document.querySelector('.qr img'); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = i.naturalWidth + 80; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 40, 40); return (await new BarcodeDetector({ formats: ['qr_code'] }).detect(c))[0]?.rawValue; }).catch((e) => String(e));
+/** Runs in the page: reads the code the way a phone's camera app would. */
+async function readCode() {
+  const Reader = window['BarcodeDetector'], img = /** @type {HTMLImageElement | null} */ (document.querySelector('.qr img'));
+  if (!Reader || !img) return 'no reader';
+  await img.decode();
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = img.naturalWidth + 80;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 40, 40);
+  const [first] = await new Reader({ formats: ['qr_code'] })['detect'](c);
+  return first?.['rawValue'];
+}
+const read = await p.evaluate(readCode).catch((e) => String(e));
 if (read === url) ok('the printed code opens the phone page'); else console.log('--   QR not read here: ' + read);
 
 const ph = await open(url, 390, 844, true, 2), ph2 = await open(url, 360, 640, true, 2);
@@ -40,7 +50,7 @@ await stage(p, 'replay'); ok('the last belt ends the round');
 await stage(p, 'card'); await p.fill('input', 'Sam'); await p.keyboard.press('Enter');
 await stage(p, 'called'); await ph.waitForFunction(() => document.body.dataset.view === 'next'); ok('the winner is called, on the screen and on their phone');
 await ph.waitForSelector('.photo'); ok('the winner has the photo');
-await tv.waitForFunction(() => document.querySelector('.held')?.textContent.includes('SAM') && document.querySelector('.cuts')?.textContent.includes('MAYA')); ok('the second screen shows both');
+await tv.waitForFunction(() => { const text = (at) => String(document.querySelector(at)?.textContent); return text('.held').includes('SAM') && text('.cuts').includes('MAYA'); }); ok('the second screen shows both');
 await p.keyboard.press('Space'); await stage(p, 'play');
 assert.equal(await p.evaluate(() => window.nil.booth.guardName), 'MAYA'); ok('Maya plays next');
 await ph2.evaluate(() => window.nilPhone.link.ws?.close?.()); 

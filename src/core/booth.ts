@@ -68,7 +68,7 @@ export class Booth {
   private next: string | null = null;
   private bots: RunnerBots;
   private guardBot: GuardBot;
-  private rand: Rng;
+  private readonly rand: Rng;
   private acc = 0;
   private seed: number;
   private named = false;

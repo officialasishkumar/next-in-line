@@ -2,7 +2,7 @@
 import '../style.css';
 import './phone.css';
 import { Link, wsUrl } from '../net/link.ts';
-import type { PhoneView, ToPhone } from '../net/protocol.ts';
+import type { PhoneView, ToPhone, PhoneMsg } from '../net/protocol.ts';
 import { colorOf } from '../core/colors.ts';
 import { mouse } from '../screen/icons.ts';
 
@@ -18,10 +18,9 @@ document.body.style.setProperty('--c', colorOf(id));
 
 const runner = `<svg class="me" viewBox="0 0 200 250" aria-hidden="true"><g class="bob"><path class="strap" d="M88 40C60 4 78-8 104-6s40 20 10 46"/><g class="l1"><path d="M76 178v34"/><path class="shoe" d="M60 222h30"/></g><g class="l2"><path d="M124 178v34"/><path class="shoe" d="M108 222h30"/></g><rect x="36" y="36" width="128" height="146" rx="10" fill="#fff"/><path d="M36 46a10 10 0 0 1 10-10h108a10 10 0 0 1 10 10v32H36z" fill="var(--c)"/><rect x="84" y="46" width="32" height="9" rx="4.500" fill="#10262b"/><text x="100" y="128" text-anchor="middle"></text><g class="tee"><path d="M76 62 30 84l14 32 20-7v76h72v-76l20 7 14-32-46-22a26 26 0 0 1-48 0z"/></g></g></svg>`.replaceAll('.500', '.5');
 
-const link = new Link(() => wsUrl({ role: 'phone', room }));
+const link = new Link<ToPhone, PhoneMsg>(() => wsUrl({ role: 'phone', room }));
 link.onUp = (up) => { if (up && joined) hi(); if (!up && joined) show('lost'); };
-link.on = (raw) => {
-  const m = raw as unknown as ToPhone;
+link.on = (m) => {
   if (m.t === 'off') { if (joined) show('off'); return; }
   if (m.t === 'photo') { pic = m.jpg; photo(); return; }
   if (m.t !== 'me') return;

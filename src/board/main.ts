@@ -12,9 +12,8 @@ ui.innerHTML = '<header><h1></h1><div class="now"><b></b><i></i></div></header><
 const $ = (s: string) => ui.querySelector<HTMLElement>(s)!;
 const rows = (list: [string, string][]) => list.map(([n, v]) => `<li><span>${esc(n)}</span><b>${v}</b></li>`).join('');
 
-const link = new Link(() => wsUrl({ role: 'board', room }));
-link.on = async (raw) => {
-  const b = raw as unknown as BoardView;
+const link = new Link<BoardView, never>(() => wsUrl({ role: 'board', room }));
+link.on = async (b) => {
   if (b.t !== 'board') return;
   now = b.now; base = b.seconds; at = performance.now();
   $('h1').textContent = b.title;

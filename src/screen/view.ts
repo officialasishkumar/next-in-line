@@ -70,6 +70,9 @@ export class View {
   }
 
   /** Where a click lands. Takes its depth from the runner the click is nearest to. */
+  /** Where a point in the hall lands in the camera's picture, -1 to 1 both ways. */
+  // noinspection JSUnusedGlobalSymbols (the robots in tools aim with it)
+  toPicture(x: number, y: number, z: number): { x: number; y: number } { const p = new THREE.Vector3(x, y, z).project(this.camera); return { x: p.x, y: p.y }; }
   aimAt(px: number, py: number, f: Frame): { x: number; y: number; z: number } {
     this.ray.setFromCamera(new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2), this.camera);
     const o = this.ray.ray.origin, d = this.ray.ray.direction;

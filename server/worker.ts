@@ -26,6 +26,7 @@ export class Booth extends DurableObject<Env> {
 
 const PAGES: Record<string, string> = { '/j': '/join', '/board': '/board' };
 
+// noinspection JSUnusedGlobalSymbols (Cloudflare calls it, by way of wrangler.jsonc)
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);

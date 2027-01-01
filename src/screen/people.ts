@@ -44,13 +44,13 @@ const teeMark = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.3), new THREE.Mes
 
 export class BadgePerson {
   group = new THREE.Group();
-  private tilt = new THREE.Group();
-  private legs: THREE.Group[] = [];
-  private shirt: THREE.Mesh;
-  private strap: THREE.Mesh;
-  private face: THREE.Mesh;
-  private back: THREE.Mesh;
-  private tag: THREE.Sprite;
+  private readonly tilt = new THREE.Group();
+  private readonly legs: THREE.Group[] = [];
+  private readonly shirt: THREE.Mesh;
+  private readonly strap: THREE.Mesh;
+  private readonly face: THREE.Mesh;
+  private readonly back: THREE.Mesh;
+  private readonly tag: THREE.Sprite;
   private walk = 0;
   private low = 0;
   private fall = 0;

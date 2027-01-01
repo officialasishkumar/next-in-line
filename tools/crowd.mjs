@@ -24,7 +24,7 @@ function phone(i) {
   return () => { clearInterval(a); clearInterval(c); s.close(); };
 }
 const all = Array.from({ length: +n }, (_, i) => phone(i));
-await p.evaluate(() => { const f = (window.fr = []); let l = performance.now(); const t = (x) => { f.push(x - l); l = x; requestAnimationFrame(t); }; requestAnimationFrame(t); });
+await p.evaluate(() => { window.fr = []; let l = performance.now(); const t = (x) => { window.fr.push(x - l); l = x; requestAnimationFrame(t); }; requestAnimationFrame(t); });
 await p.waitForTimeout(800);
 const until = async () => Date.now() - t0 > secs * 1000;
 while (!(await until())) {

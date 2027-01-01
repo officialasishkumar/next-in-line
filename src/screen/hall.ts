@@ -44,6 +44,9 @@ export interface HallParts {
   walls: THREE.MeshStandardMaterial[];
 }
 
+/** The board hanging over the door: a big word or number, a small one, and how much of the minute is gone. */
+export interface Sign { draw(big: string, small: string, hot: boolean, part?: number): void }
+
 export function buildHall(): HallParts {
   const group = new THREE.Group(), glow: THREE.MeshBasicMaterial[] = [];
   const lit = (color: string) => { const m = new THREE.MeshBasicMaterial({ color }); m.userData.base = new THREE.Color(color); glow.push(m); return m; };
@@ -113,7 +116,7 @@ export function buildHall(): HallParts {
   for (const x of [-2.4, 2.4]) sg.add(at(box(0.04, 3, 0.04, M.steel), x, 2.4, 0.3));
   group.add(at(sg, 0, 5.2, 15));
   let was = '';
-  const sign = {
+  const sign: Sign = {
     draw(big: string, small: string, hot: boolean, part = 0) {
       const k = big + '|' + small + hot; if (k === was) return; was = k;
       const c = face.getContext('2d')!;

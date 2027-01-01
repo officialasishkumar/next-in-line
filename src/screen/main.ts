@@ -4,7 +4,7 @@ import QR from 'qrcode';
 import { Booth, CALL_SECONDS, CARD_SECONDS, frameOf, NAME_SECONDS, type Frame, type Stage } from '../core/booth.ts';
 import { Line } from '../core/line.ts';
 import { ROUND_SECONDS } from '../core/sim.ts';
-import type { BoardView, PhoneView, ToPhone } from '../net/protocol.ts';
+import type { BoardView, PhoneView, ToPhone, FromRelay, ScreenMsg } from '../net/protocol.ts';
 import { Link, wsUrl } from '../net/link.ts';
 import * as icon from './icons.ts';
 import { colorOf, C } from './paint.ts';
@@ -50,16 +50,14 @@ async function ready(): Promise<void> {
   qr = await QR.toDataURL(joinUrl, { margin: 0, scale: 8, color: { dark: C.ink, light: '#ffffff' } });
   paint();
 }
-const link = new Link(() => wsUrl({ role: 'screen', room, key }));
+const link = new Link<FromRelay, ScreenMsg>(() => wsUrl({ role: 'screen', room, key }));
 link.onUp = (up) => { if (!up) { qr = ''; paint(); } };
 link.on = (m) => {
-  const id = String(m.id ?? '');
   if (m.t === 'room') void ready();
   if (m.t === 'taken') { room = newCode(); }
-  if (m.t === 'join') { booth.join(id, String(m.name ?? '')); told.delete(id); paint(); }
-  if (m.t === 'hold') booth.hold(id, m.on === true);
-  if (m.t === 'lost') booth.lost(id, Date.now());
-  if (m.t === 'bye') booth.leave(id);
+  if (m.t === 'join') { booth.join(m.id, m.name); told.delete(m.id); paint(); }
+  if (m.t === 'hold') booth.hold(m.id, m.on);
+  if (m.t === 'lost') booth.lost(m.id, Date.now());
 };
 link.start();
 
@@ -73,7 +71,7 @@ function tell(): void {
     else if (booth.guard === p.id) v = 'guard';
     else if (booth.stage === 'replay' || booth.stage === 'card') v = booth.upNext?.id === p.id ? 'next' : 'wait';
     const row = r && r.phase !== 'door' && r.phase !== 'down' ? (r.phase === 'through' ? 6 : Math.max(0, r.row + (r.phase === 'hidden' ? 1 : 0))) : 0;
-    const m: ToPhone = { t: 'me', name: p.name, view: v, row, place: 0, color: colorOf(p.id), ...(left === undefined ? {} : { left }) };
+    const m: ToPhone = { t: 'me', name: p.name, view: v, row, color: colorOf(p.id), ...(left === undefined ? {} : { left }) };
     const s = JSON.stringify(m);
     if (told.get(p.id) !== s) { told.set(p.id, s); link.send({ to: p.id, m }); }
   }
@@ -133,7 +131,7 @@ ui.addEventListener('click', (e) => {
 });
 ui.addEventListener('submit', (e) => { e.preventDefault(); nameFromCard(); after(); });
 function nameFromCard(): void { const v = ui.querySelector('input')?.value ?? ''; if (booth.wantsName) { booth.nameScore(v); save(); } }
-function after(): void { sound.wake(); booth.take(); if (booth.stage === 'open') { /* Again means again */ booth.take(); } }
+function after(): void { sound.wake(); booth.take(); if (booth.stage === 'open') { /* the first press closed the card, this one starts the round */ booth.take(); } }
 function take(): void { sound.wake(); if (booth.take()) paint(); }
 
 // ---- playing a runner on this keyboard ---------------------------------------------------------
@@ -224,7 +222,7 @@ let live: Frame | null = null, last = performance.now(), replayed = 0, since = 0
 function loop(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000), t = now / 1000; last = now;
   const b = booth;
-  if (b.stage === 'play' && b.guardHuman && live) { const a = view.aimAt(mx, my, live); b.aim = a; }
+  if (b.stage === 'play' && b.guardHuman && live) { b.aim = view.aimAt(mx, my, live); }
   b.tick(dt);
   const ev = b.events.splice(0);
   for (const e of ev) {
@@ -255,7 +253,7 @@ function loop(now: number): void {
     if (left <= 10 && s !== lastSecond) sound.play('tick');
     lastSecond = s;
     cross.style.setProperty('--r', String(f.reload));
-    (cross.querySelector('.load') as SVGCircleElement).style.strokeDashoffset = String(f.reload * 100);
+    (cross.querySelector('.load') as SVGCircleElement).style.strokeDashoffset = String(f.reload * 188.5);
     cross.classList.toggle('ready', f.reload <= 0);
     sound.crowd(1 - b.game.belts / 3);
   } else { view.hall.sign.draw(b.stage === 'replay' || b.stage === 'card' ? b.result!.seconds.toFixed(1) : 'NEXT IN LINE', b.stage === 'replay' || b.stage === 'card' ? b.result!.guard : '', false); }
@@ -272,4 +270,4 @@ requestAnimationFrame(loop);
 void navigator.wakeLock?.request('screen').catch(() => {});
 
 // For the tests and the film: reads the state, never changes the rules.
-Object.assign(window, { nil: { booth, view, sound, link, paint, room: () => room, join: () => joinUrl } });
+Object.assign(window, { nil: { booth, view, sound, link, room: () => room, join: () => joinUrl } });

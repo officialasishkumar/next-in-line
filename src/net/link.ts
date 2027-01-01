@@ -1,17 +1,14 @@
-// One WebSocket that keeps itself alive and comes back after a drop.
-export class Link {
-  private ws: WebSocket | null = null;
+// One WebSocket that keeps itself alive and comes back after a drop. `In` and `Out` are the messages it may carry.
+export class Link<In, Out> {
+  ws: WebSocket | null = null;
   private tries = 0;
-  private stopped = false;
-  private timer = 0;
   up = false;
-  on: (m: Record<string, unknown> & { t: string }) => void = () => {};
+  on: (m: In) => void = () => {};
   onUp: (up: boolean) => void = () => {};
-  private url: () => string;
+  private readonly url: () => string;
   constructor(url: () => string) { this.url = url; }
 
-  start(): this { this.stopped = false; this.open(); return this; }
-  stop(): void { this.stopped = true; clearTimeout(this.timer); this.ws?.close(); }
+  start(): void { this.open(); }
 
   private open(): void {
     const ws = new WebSocket(this.url());
@@ -24,18 +21,18 @@ export class Link {
     ws.onmessage = (e) => {
       heard = performance.now();
       if (e.data === 'pong') return;
-      try { this.on(JSON.parse(e.data as string)); } catch (err) { console.error(err); }
+      try { this.on(JSON.parse(e.data as string) as In); } catch (err) { console.error(err); }
     };
     ws.onclose = (e) => {
       clearInterval(beat);
       if (this.ws !== ws) return;
       if (this.up) { this.up = false; this.onUp(false); }
-      if (this.stopped || e.code === 4002) return;
-      this.timer = window.setTimeout(() => this.open(), Math.min(5000, 300 * 2 ** this.tries++));
+      if (e.code === 4002) return;
+      window.setTimeout(() => this.open(), Math.min(5000, 300 * 2 ** this.tries++));
     };
   }
 
-  send(m: unknown): void { if (this.ws?.readyState === 1) this.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); }
+  send(m: Out): void { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
   /** Bytes waiting to leave. Lets the sender skip an update on a slow network. */
   get queued(): number { return this.ws?.bufferedAmount ?? 0; }
 }

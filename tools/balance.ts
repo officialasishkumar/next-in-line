@@ -1,11 +1,12 @@
 // Plays many rounds with bots and prints how long the spot is held.
-// node tools/balance.ts [rounds]
+// node tools/balance.ts [rounds] [hall ids, comma separated]
 import { HALLS } from '../src/core/halls.ts';
 import { GuardBot, GUARDS, RunnerBots } from '../src/core/bots.ts';
 import { addRunner, DT, newGame, step } from '../src/core/sim.ts';
 import { rng } from '../src/core/rng.ts';
 
 const rounds = Number(process.argv[2] ?? 120);
+const only = process.argv[3]?.split(',');
 const q = (a: number[], p: number) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)]!;
 
 export function play(hall: string, guard: keyof typeof GUARDS | 'idle' | 'random', n: number, seed: number) {
@@ -19,7 +20,7 @@ export function play(hall: string, guard: keyof typeof GUARDS | 'idle' | 'random
 
 if (process.argv[1]?.endsWith('balance.ts')) {
   console.log('median seconds held (10% to 90%), tags, accuracy');
-  for (const hall of HALLS) {
+  for (const hall of HALLS.filter((h) => !only || only.includes(h.id))) {
     console.log('\n' + hall.name);
     for (const guard of ['idle', 'random', 'new', 'ok', 'good'] as const) {
       const row = [8, 14, 24].map((n) => {

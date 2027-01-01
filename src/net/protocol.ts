@@ -3,8 +3,7 @@
 
 export type PhoneMsg =
   | { t: 'hi'; id: string; name: string }
-  | { t: 'hold'; on: boolean }
-  | { t: 'bye' };
+  | { t: 'hold'; on: boolean };
 
 export type ScreenMsg = { to: string; m: ToPhone } | { to: '*'; m: ToPhone } | { to: 'board'; m: BoardView };
 
@@ -13,15 +12,13 @@ export type FromRelay =
   | { t: 'taken' }
   | { t: 'join'; id: string; name: string }
   | { t: 'hold'; id: string; on: boolean }
-  | { t: 'lost'; id: string }
-  | { t: 'bye'; id: string };
+  | { t: 'lost'; id: string };
 
 /** What a phone shows. Everything is decided by the big screen. */
 export type PhoneView = 'wait' | 'door' | 'run' | 'duck' | 'hidden' | 'down' | 'through' | 'next' | 'guard' | 'full' | 'off';
 
 export type ToPhone =
-  | { t: 'me'; name: string; view: PhoneView; row: number; place: number; color: string; left?: number }
-  | { t: 'end'; line: string; sub: string }
+  | { t: 'me'; name: string; view: PhoneView; row: number; color: string; left?: number }
   | { t: 'photo'; jpg: string }
   | { t: 'off' };
 

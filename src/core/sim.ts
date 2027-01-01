@@ -1,4 +1,4 @@
-// The whole game as plain data and one step function. No drawing, no network, no clock.
+// The whole game as plain data, and one function that moves it on by a step. No drawing, no network, no clock.
 // The big screen, the tests and the balance runs all use this same file.
 
 import { BELT_Z, DOOR_Z, HALL_HW, HALLS, propX, type Hall, type Prop } from './halls.ts';
