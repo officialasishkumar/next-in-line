@@ -112,7 +112,7 @@ function paint(): void {
   } else if (b.stage === 'card' && r) {
     put(`<div class="pass side" style="--c:${b.guard && b.guard !== KEY ? colorOf(b.guard) : C.mustard}"><header>${r.seconds >= ROUND_SECONDS ? 'Held the line' : esc(r.guard === 'GUEST' || b.guard === KEY ? 'You held' : r.guard)}</header>
       <div class="big">${r.seconds.toFixed(r.seconds >= ROUND_SECONDS ? 0 : 1)}<small>s</small></div>
-      <div class="row"><span>${icon.shirt}${r.tags}</span><span>${icon.cup}#${r.place}</span></div>
+      <div class="row"><span>${icon.shirt}${r.tags}</span>${r.shots ? `<span>${icon.aim}${Math.min(100, Math.round(r.tags / r.shots * 100))}%</span>` : ''}<span>${icon.cup}#${r.place}</span></div>
       <footer>${b.wantsName ? '<form><input maxlength="10" placeholder="Name" aria-label="Name" autocomplete="off" spellcheck="false"></form>' : ''}<button class="beltbtn" data-do="next">${b.upNext ? 'Next' : 'Again'}</button></footer><div class="drain"></div></div>`);
     if (b.wantsName && !touch) ui.querySelector('input')?.focus();
   }
@@ -148,7 +148,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') mute();
   if (e.key === 'n' || e.key === 'N') booth.skip();
   if (e.key === 'f' || e.key === 'F') void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
-  if (e.key === '?' || e.key === 'h' || e.key === 'H') staff(true);
+  if (e.key === '?' || e.key === 'h' || e.key === 'H') { e.preventDefault(); staff(true); }
   if (e.key === 'b' || e.key === 'B') open(local ? '/board' : `/board?r=${room}`, 'board');
   if (e.key === 'e' || e.key === 'E') csv();
   if (e.key === 'R') { booth.line.board = []; booth.line.cutters.clear(); save(); painted = ''; paint(); }

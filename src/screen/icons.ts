@@ -6,3 +6,4 @@ export const loud = i('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 
 export const quiet = i('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5');
 export const cup = i('M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.5V7A3.5 3.5 0 0 0 7 10.5M17 5.5h3.5V7A3.5 3.5 0 0 1 17 10.5M12 14v4M8 20.5h8');
 export const tap = i('M9 11V5.5a1.9 1.9 0 0 1 3.8 0V11l4.40 1a2.40 2.40 0 0 1 1.80 2.8L18 21H10.5L6 15.2a1.70 1.70 0 0 1 2.6-2.2L9 13.4z');
+export const aim = i('M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4', '<circle cx="12" cy="12" r="6.5"/>');
