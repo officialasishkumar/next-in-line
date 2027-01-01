@@ -1,0 +1,80 @@
+name: Retire the hosted demo
+
+# The demo stays up until the contest's winners are named, then goes offline by itself.
+# Bring it back: revert the commit this makes on main. Started by hand, it only rehearses.
+
+on:
+  schedule: # 11:10 in India, daily from 8 February, when the results are due
+    - cron: "40 5 8-28 2 *"
+    - cron: "40 5 * 3,4 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+  checks: read
+
+concurrency: retire-demo
+
+env:
+  DEMO: https://next-in-line.officialasishkumar.workers.dev
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  retire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Are the winners named?
+        id: results
+        run: node .github/retire-demo.mjs check
+
+      - name: Switch the address off in the config, and see that it still builds
+        if: github.event_name == 'workflow_dispatch' || steps.results.outputs.winners == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node .github/retire-demo.mjs rewrite
+          git diff
+          npm ci
+          npx wrangler deploy --dry-run
+
+      - name: Rehearse the push on a side branch, unchanged
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git checkout -- .
+          git commit --allow-empty -m "Rehearsal: nothing changes"
+          git push origin HEAD:refs/heads/retire-rehearsal
+          for i in $(seq 20); do
+            build=$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs" --jq '.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages") | .status + " " + (.conclusion // "")')
+            case "$build" in completed*) break ;; esac
+            sleep 15
+          done
+          git push origin --delete retire-rehearsal
+          echo "Cloudflare on the rehearsal commit: ${build:-no build}"
+          curl -sf -o /dev/null -w "The demo is still up: %{http_code}\n" "$DEMO"
+
+      - name: Take it offline
+        if: github.event_name == 'schedule' && steps.results.outputs.winners == 'true'
+        run: |
+          if ! git diff --quiet; then
+            git commit -am "Close the hosted demo: the winners are named"
+            git push origin HEAD:main
+          fi
+          for i in $(seq 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$DEMO" || true)
+            [ "$code" = 404 ] && break
+            sleep 15
+          done
+          echo "The demo answers $code"
+          [ "$code" = 404 ]
+          gh issue create -R "$GITHUB_REPOSITORY" --title "The hosted demo is closed" --body "Devpost lists the winners as announced: https://cloud9.devpost.com/project-gallery
+
+          $DEMO no longer runs. The code, the film and the project page stay. To bring the demo back, revert $(git rev-parse HEAD) and push."
+          gh workflow disable retire-demo.yml -R "$GITHUB_REPOSITORY"
