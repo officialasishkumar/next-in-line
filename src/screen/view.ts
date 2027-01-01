@@ -23,6 +23,7 @@ export class View {
   private guardKey = '';
   private props: ReturnType<typeof buildProps> | null = null;
   private propsFor = '';
+  private built = new Map<string, ReturnType<typeof buildProps>>();
   private torch = new THREE.SpotLight('#FFF4D6', 0, 60, 0.2, 0.55, 0);
   private dark = 0;
   private shake = 0;
@@ -125,7 +126,9 @@ export class View {
   private pose(f: Frame, dt: number, shot: Shot, hero: string | null, done: number): void {
     if (this.propsFor !== f.hall) {
       if (this.props) this.scene.remove(this.props.group);
-      this.props = buildProps(f.hall); this.propsFor = f.hall; this.scene.add(this.props.group);
+      // Each hall is built once and kept, so a long day does not fill the memory.
+      this.props = this.built.get(f.hall) ?? buildProps(f.hall);
+      this.built.set(f.hall, this.props); this.propsFor = f.hall; this.scene.add(this.props.group);
     }
     this.props!.move(f.carts, f.cardDown, dt);
     this.props!.group.visible = shot !== 'crowd';

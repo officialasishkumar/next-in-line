@@ -1,6 +1,8 @@
+#!/usr/bin/env node
 // The booth server. Runs on the demo laptop, needs no internet.
 //   npm run booth            serves the built game on port 4321
 //   PORT=8080 npm run booth  another port
+// The build bundles this file to dist/booth.mjs, which runs on its own with any Node from 20 up.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
@@ -11,7 +13,8 @@ import QR from 'qrcode';
 import { Room, type Role, type Sock } from './room.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dist = join(here, '..', 'dist'), data = process.env.BOOTH_DATA ?? join(here, '..', 'booth-data');
+const built = existsSync(join(here, 'index.html'));
+const dist = built ? here : join(here, '..', 'dist'), data = process.env.BOOTH_DATA ?? join(process.cwd(), 'booth-data');
 const port = Number(process.env.PORT ?? 4321);
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 
@@ -39,7 +42,7 @@ const server = createServer((req, res) => {
   }
   let f: string;
   try { f = join(dist, normalize(decodeURIComponent(pages[path] ?? path))); } catch { res.writeHead(400).end(); return; }
-  if (!f.startsWith(dist) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404).end('Not found'); return; }
+  if (!f.startsWith(dist) || f.endsWith('.mjs') || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404).end('Not found'); return; }
   res.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream', 'cache-control': f.includes('/assets/') ? 'max-age=31536000, immutable' : 'no-cache' });
   createReadStream(f).pipe(res);
 });

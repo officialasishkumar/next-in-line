@@ -8,15 +8,17 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit && tsc --noEmit -p server",
-    "build": "npm run check && vite build",
-    "booth": "node server/booth.ts",
+    "build": "npm run check && vite build && esbuild server/booth.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/booth.mjs --banner:js=\"import{createRequire as r}from'node:module';const require=r(import.meta.url);\" --log-level=warning",
+    "booth": "node dist/booth.mjs",
     "start": "npm run build && npm run booth",
     "test": "node --test tests/*.test.ts",
     "balance": "node tools/balance.ts",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "prepare": "npm run build",
+    "e2e": "node tools/e2e.mjs"
   },
   "engines": {
-    "node": ">=23.6"
+    "node": ">=20"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.2",
@@ -30,9 +32,19 @@
     "@types/qrcode": "^1.5.6",
     "@types/three": "^0.188.0",
     "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "wrangler": "^4.177.0"
+  },
+  "bin": {
+    "next-in-line": "dist/booth.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "overrides": {
+    "ws": "$ws"
   }
 }

@@ -15,8 +15,9 @@ const q = new URLSearchParams(location.search), $ = <T extends HTMLElement>(s: s
 const ui = $('#ui'), cross = $('#cross'), KEY = 'key-player', SAVE = 'nil-day';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Staff can print their own words on the belts: ?belt=CLOUD9 */
-const belt = (q.get('belt') ?? localStorage.getItem('nil-belt') ?? 'NEXT IN LINE').slice(0, 24).toUpperCase();
+/** Staff can print their own words on the belts. */
+const beltWords = (s: string) => s.trim().slice(0, 24).toUpperCase() || 'NEXT IN LINE';
+let belt = beltWords(q.get('belt') ?? localStorage.getItem('nil-belt') ?? '');
 if (q.has('belt')) localStorage.setItem('nil-belt', belt);
 
 const today = new Date().toDateString();
@@ -34,7 +35,7 @@ view.you = KEY;
 
 // ---- phones -------------------------------------------------------------------------------
 let joinUrl = '', qr = '';
-const key = sessionStorage.getItem('nil-key') ?? crypto.randomUUID(); sessionStorage.setItem('nil-key', key);
+const key = sessionStorage.getItem('nil-key') ?? Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(36)).join(''); sessionStorage.setItem('nil-key', key);
 const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => letters[n % letters.length]).join('');
 let room = sessionStorage.getItem('nil-room') ?? newCode(), origin = location.origin, local = false;
@@ -135,7 +136,7 @@ function sneak(): void { sound.wake(); keyIdle = 0; if (!booth.line.people.has(K
 function press(on: boolean): void { keyIdle = 0; booth.hold(KEY, on); }
 
 addEventListener('keydown', (e) => {
-  if ((e.target as HTMLElement).tagName === 'INPUT') return;
+  if ((e.target as HTMLElement).tagName === 'INPUT' || panel.open) return;
   sound.wake();
   if (e.code === 'Space') {
     e.preventDefault(); if (e.repeat) return;
@@ -147,6 +148,9 @@ addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') mute();
   if (e.key === 'n' || e.key === 'N') booth.skip();
   if (e.key === 'f' || e.key === 'F') void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+  if (e.key === '?' || e.key === 'h' || e.key === 'H') staff(true);
+  if (e.key === 'b' || e.key === 'B') open(local ? '/board' : `/board?r=${room}`, 'board');
+  if (e.key === 'e' || e.key === 'E') csv();
   if (e.key === 'R') { booth.line.board = []; booth.line.cutters.clear(); save(); painted = ''; paint(); }
 });
 addEventListener('keyup', (e) => { if (e.code === 'Space') press(false); });
@@ -155,6 +159,18 @@ const soundBtn = $('#sound');
 function mute(): void { sound.mute(); soundBtn.innerHTML = sound.on ? icon.loud : icon.quiet; }
 soundBtn.innerHTML = sound.on ? icon.loud : icon.quiet;
 soundBtn.onclick = () => { sound.wake(); mute(); soundBtn.blur(); };
+
+// ---- staff ----------------------------------------------------------------------------------------
+const panel = document.createElement('dialog'); panel.className = 'staff';
+panel.innerHTML = `<form method="dialog"><label>Belts<input maxlength="24"></label><dl>${[['N', 'Skip'], ['B', 'Second screen'], ['E', 'Export scores'], ['⇧R', 'Clear the day'], ['F', 'Full screen'], ['M', 'Sound']].map(([k, w]) => `<div><dt><kbd>${k}</kbd></dt><dd>${w}</dd></div>`).join('')}</dl><button class="beltbtn">Done</button></form>`;
+document.body.append(panel);
+function staff(on: boolean): void { const i = panel.querySelector('input')!; i.value = belt; if (on && !panel.open) panel.showModal(); }
+panel.addEventListener('close', () => { belt = beltWords(panel.querySelector('input')!.value); localStorage.setItem('nil-belt', belt); view.belts.text(belt); });
+function csv(): void {
+  const rows = [['name', 'seconds', 'sent back', 'time'], ...booth.line.board.map((s) => [s.name, s.seconds, s.tags, new Date(s.at).toISOString()])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((c) => `"${String(c).replace(/^([=+@-])/, "'$1").replaceAll('"', '""')}"`).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `next-in-line-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 // ---- aiming --------------------------------------------------------------------------------------
 const hallEl = $('#hall'); let mx = innerWidth / 2, my = innerHeight / 2;
