@@ -60,11 +60,11 @@ export const HALLS: Hall[] = [
     twist: 'Cardboard falls when it is hit, so a shot can take the hiding place.',
     dark: false,
     props: build([
-      [['card', -6, 0.9], ['case', -1.8, 1], ['card', 3, 0.9], ['card', 6.8, 0.9]],
-      [['card', -4.4, 0.9], ['card', 0.4, 0.9], ['card', 5.2, 0.9]],
-      [['case', -6.2, 0.9], ['card', -2.2, 0.9], ['card', 2.4, 0.9], ['case', 6.4, 0.9]],
-      [['card', -4.2, 0.9], ['card', 0, 0.9], ['card', 4.4, 0.9]],
-      [['card', -5, 0.8], ['case', -1.5, 0.7], ['card', 2.2, 0.8], ['card', 5.6, 0.8]],
+      [['card', -6, 0.9], ['case', -1.8, 1], ['card', 3, 0.9], ['case', 6.8, 0.9]],
+      [['case', -4.4, 0.9], ['card', 0.4, 0.9], ['case', 5.2, 0.9]],
+      [['case', -6.2, 0.9], ['card', -2.2, 0.9], ['case', 2.4, 0.9], ['card', 6.4, 0.9]],
+      [['card', -4.2, 0.9], ['case', 0, 0.9], ['card', 4.4, 0.9]],
+      [['case', -5, 0.8], ['card', -1.5, 0.8], ['case', 2.2, 0.7], ['card', 5.6, 0.8]],
     ]),
   },
   {

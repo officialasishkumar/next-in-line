@@ -166,7 +166,7 @@ export class Booth {
     this.next = next;
     const score = human ? this.line.board[place - 1] ?? null : null;
     this.result = { guard: name, human, seconds: g.seconds, tags: g.tags, shots: g.shots, by: g.by, byName, place, score };
-    this.named = !!this.guard;
+    this.named = !!this.guard && !this.guard.startsWith('key-'); // the keyboard runner has no name yet
     if (!human && !next) { this.line.rounds++; this.open(); return; }
     this.go('replay');
   }
@@ -197,7 +197,7 @@ export class Booth {
   tick(dt: number): void {
     this.clock += dt;
     if (this.stage === 'called') { if (this.clock > CALL_SECONDS) this.noShow(); return; }
-    if (this.stage === 'replay') { if (this.clock > this.replayLength + 1.5) this.card(); return; }
+    if (this.stage === 'replay') { if (this.clock > this.replayLength + 2.2) this.card(); return; }
     if (this.stage === 'card') { if (this.clock > (this.wantsName ? NAME_SECONDS : CARD_SECONDS)) this.after(); return; }
     this.acc = Math.min(this.acc + dt, 0.25);
     while (this.acc >= DT) {

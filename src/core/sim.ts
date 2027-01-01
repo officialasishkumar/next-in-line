@@ -21,10 +21,10 @@ export const DUCK_H = 0.72;
 export const HIT_R = 0.72;
 /** Knobs that keep a round fair for any size of line. Set by tools/tune.ts. */
 export const TUNE = {
-  pace8: 1.17, pace24: 0.67,      // running speed with 8 and with 24 in the hall
-  reload8: 0.6, reload24: 0.45,  // seconds between shirts
-  down8: 1.4, down24: 4.3,          // seconds wrapped in a shirt
-  rush: 0.67,                     // how much faster everyone is by the last second
+  pace8: 1.31, pace24: 0.67,      // running speed with 8 and with 24 in the hall
+  reload8: 0.55, reload24: 0.5,   // seconds between shirts
+  down8: 1.36, down24: 3.65,      // seconds wrapped in a shirt
+  rush: 0.72,                     // how much faster everyone is by the last second
 };
 const mix = (a: number, b: number, n: number) => {
   const k = Math.max(0, Math.min(1, Math.log2(Math.max(1, n) / FIELD_MIN) / Math.log2(FIELD_MAX / FIELD_MIN)));
@@ -92,6 +92,7 @@ export interface Game {
   events: GameEvent[];
   rand: Rng;
   nextShirt: number;
+  doors: number;
 }
 
 export function newGame(hallId: string, seed: number): Game {
@@ -99,14 +100,17 @@ export function newGame(hallId: string, seed: number): Game {
   return {
     hall, time: 0, runners: [], shirts: [], cardDown: hall.props.map(() => 0),
     belts: BELTS, reload: 0, reloadFull: 0.7, shots: 0, tags: 0,
-    over: false, by: null, seconds: 0, events: [], rand: rng(seed), nextShirt: 1,
+    over: false, by: null, seconds: 0, events: [], rand: rng(seed), nextShirt: 1, doors: 0,
   };
 }
+
+/** Places along the door, spread out so name badges do not cover each other. */
+const doorX = (g: Game) => (((g.doors++ * 0.618034 + 0.3) % 1) - 0.5) * 13;
 
 export function addRunner(g: Game, id: string, opts: { bot?: boolean; bonus?: number } = {}): Runner {
   const r: Runner = {
     id, bot: !!opts.bot, bonus: opts.bonus ?? 0, phase: 'door', hold: false,
-    x: (g.rand() - 0.5) * 12, z: DOOR_Z, row: -1, prop: -1, tx: 0, tz: 0,
+    x: doorX(g), z: DOOR_Z, row: -1, prop: -1, tx: 0, tz: 0,
     timer: 0.2 + g.rand() * 0.8, dodging: 0, cuts: 0, hits: 0,
   };
   g.runners.push(r);
@@ -173,7 +177,7 @@ function stepRunner(g: Game, r: Runner): void {
       if (r.phase === 'down') r.z = Math.min(DOOR_Z, r.z + DT * 2.2);
       if (r.timer <= 0) {
         r.phase = 'door'; r.row = -1; r.prop = -1;
-        r.x = (g.rand() - 0.5) * 12; r.z = DOOR_Z; r.timer = 0.9;
+        r.x = doorX(g); r.z = DOOR_Z; r.timer = 0.9;
       }
       return;
     case 'hidden': {
@@ -241,8 +245,9 @@ function stepShirt(g: Game, s: Shirt): boolean {
   }
   for (const r of g.runners) {
     if (r.phase !== 'run' && r.phase !== 'duck' && r.phase !== 'hidden') continue;
+    // Runner and shirt close in on each other within one tick, so look a little behind as well.
     const k = (r.z - pz) / (s.z - pz);
-    if (k < 0 || k > 1 || k >= best) continue;
+    if (k < -0.2 || k > 1 || k >= best) continue;
     const x = px + (s.x - px) * k, y = py + (s.y - py) * k, h = heightOf(r);
     const near = Math.abs(x - r.x);
     if (near < HIT_R && y > -0.15 && y < h + 0.22) {

@@ -92,9 +92,12 @@ test('a saved line comes back with its board, without bots', () => {
   assert.equal(l.humans().length, 0, 'phones count as gone until they reconnect');
 });
 
+/** Nothing between the cannon and the runner. */
+const bare = (g: ReturnType<typeof newGame>) => { g.hall = { ...g.hall, props: g.hall.props.map((p) => ({ ...p, h: 0 })) }; return g; };
+
 test('letting go in the open ducks under a shirt aimed at the chest', () => {
   for (const hold of [true, false]) {
-    const g = newGame('crates', 1), r = addRunner(g, 'a');
+    const g = bare(newGame('crates', 1)), r = addRunner(g, 'a');
     Object.assign(r, { phase: 'run', hold, x: 1, z: 20, row: 0, prop: 5, tz: 5 });
     r.tx = 1 - g.hall.props[5]!.x;
     g.time = 2;
@@ -109,4 +112,15 @@ test('leaving mid-round is safe', () => {
   for (let i = 0; i < 5; i++) addRunner(g, 'r' + i).hold = true;
   for (let i = 0; i < 200; i++) { step(g); if (i % 40 === 0) removeRunner(g, 'r' + i / 40); }
   assert.equal(g.runners.length, 0);
+});
+
+test('no shirt slips through a runner, whatever the timing', () => {
+  for (let i = 0; i < 60; i++) {
+    const g = bare(newGame('crates', 1)), r = addRunner(g, 'a');
+    Object.assign(r, { phase: 'run', hold: true, x: 1, z: 20 + i * 0.03, row: 0, prop: 5, tx: 1 - g.hall.props[5]!.x, tz: 5 });
+    g.time = 2;
+    shoot(g, 1, 0.9, 19);
+    for (let k = 0; k < 40; k++) step(g);
+    assert.equal(r.hits, 1, `start ${i}`);
+  }
 });

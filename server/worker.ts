@@ -1,4 +1,3 @@
-/// <reference types="@cloudflare/workers-types" />
 // The same room, online. One Durable Object per booth code.
 import { DurableObject } from 'cloudflare:workers';
 import { codeOk } from '../src/net/protocol.ts';

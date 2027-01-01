@@ -1,0 +1,9 @@
+.board { background: var(--teal); }
+.board #ui { height: 100%; display: grid; grid-template: auto 1fr / 1fr 1fr auto; gap: 2.4vw 3vw; padding: 3vw; color: #fff; }
+.board header { grid-column: 1 / -1; display: flex; align-items: center; background: var(--belt); margin: 0 -3vw; padding: 1.1vw 3vw; box-shadow: inset 0 .5vw 0 rgb(0 0 0 / .14), inset 0 -.5vw 0 rgb(0 0 0 / .14); }
+.board h1 { font-weight: 880; font-stretch: 118%; font-size: 4.4vw; line-height: 1.1; }
+.now { margin-left: auto; display: flex; gap: .5em; align-items: baseline; font-size: 4.4vw; font-weight: 870; } .now[hidden] { display: none; } .now i { font-style: normal; color: var(--mustard); min-width: 1.3em; text-align: right; }
+.board h2 { font-weight: 850; font-stretch: 112%; font-size: 2.6vw; color: var(--mustard); margin-bottom: .5em; }
+.board ol { list-style: none; padding: 0; font-weight: 800; font-size: 2.9vw; }
+.board li { display: flex; gap: 1em; padding: .26em 0; border-bottom: 3px solid rgb(255 255 255 / .16); } .board li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .board li b { margin-left: auto; } .board li:first-child { font-size: 1.5em; }
+.board aside { background: #fff; color: var(--ink); border-radius: 1vw; padding: 1.4vw; width: 25vw; align-self: end; text-align: center; visibility: hidden; } .joinable aside { visibility: visible !important; } .board aside img { width: 100%; display: block; image-rendering: pixelated; } .board aside b { font-weight: 870; font-stretch: 106%; font-size: 2.5vw; text-transform: uppercase; }
