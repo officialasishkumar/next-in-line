@@ -24,6 +24,8 @@ test('a second screen cannot take over, a reload can', () => {
   r.closed(one); // the old socket closing late must not drop the new screen
   const p = sock(); r.open(p, 'phone'); hi(r, p, 'phone-aaa');
   assert.ok(again.got.some((s) => s.includes('join')));
+  const third = sock(); r.open(third, 'screen', 'k');
+  assert.ok(third.got.some((s) => s.includes('"name":"x"')), 'names survive a reload of the laptop');
 });
 
 test('a phone cannot pretend to be the screen, or send junk', () => {

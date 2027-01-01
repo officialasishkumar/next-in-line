@@ -35,6 +35,7 @@ export default {
       if (!codeOk(code) || !['screen', 'phone', 'board'].includes(role)) return new Response('Bad room', { status: 400 });
       return env.BOOTH.get(env.BOOTH.idFromName(code)).fetch(req);
     }
+    if (url.pathname === '/api/booth') return Response.json({});
     const page = PAGES[url.pathname];
     if (page) return env.ASSETS.fetch(new Request(new URL(page + url.search, url), req));
     return env.ASSETS.fetch(req);

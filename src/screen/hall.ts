@@ -1,6 +1,7 @@
 // Builds the hall: floor, walls, booths, lights, hiding places, belts and the cannon.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BELT_Z, DOOR_Z, HALLS, propX, type Prop } from '../core/halls.ts';
 import { banner, beltStrip, C, carpet, fitText, standee, texture } from './paint.ts';
 
@@ -17,6 +18,22 @@ function box(w: number, h: number, d: number, m: THREE.Material, r = 0): THREE.M
   return b;
 }
 const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T => { o.position.set(x, y, z); return o; };
+
+/** Joins everything that never moves into one piece per material, so a small laptop keeps up. */
+function weld(g: THREE.Object3D): void {
+  g.updateMatrixWorld(true);
+  const back = g.matrixWorld.clone().invert(), sets = new Map<string, { m: THREE.Material; cast: boolean; got: boolean; list: THREE.BufferGeometry[] }>(), old: THREE.Mesh[] = [];
+  g.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
+    const k = `${o.material.uuid}${o.castShadow}${o.receiveShadow}`, geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()) as THREE.BufferGeometry;
+    for (const n of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(n)) geo.deleteAttribute(n);
+    geo.applyMatrix4(back.clone().multiply(o.matrixWorld));
+    const s = sets.get(k) ?? { m: o.material, cast: o.castShadow, got: o.receiveShadow, list: [] as THREE.BufferGeometry[] };
+    s.list.push(geo); sets.set(k, s); old.push(o);
+  });
+  for (const o of old) o.removeFromParent();
+  for (const s of sets.values()) { const m = new THREE.Mesh(mergeGeometries(s.list), s.m); m.castShadow = s.cast; m.receiveShadow = s.got; g.add(m); }
+}
 
 export interface HallParts {
   group: THREE.Group;
@@ -81,6 +98,8 @@ export function buildHall(): HallParts {
     group.add(at(f, side * 10.4, 6.15, z));
   }
 
+  weld(group);
+
   // Hanging sign. It carries the clock, so there is no panel over the game.
   const face = document.createElement('canvas'); face.width = 1120; face.height = 400;
   const signTex = texture(face), sg = new THREE.Group(), fm = new THREE.MeshBasicMaterial({ map: signTex });
@@ -125,6 +144,7 @@ export function buildProps(hallId: string): { group: THREE.Group; move(time: num
       g.add(at(f, 0, p.h * 0.54, 0));
       const leg = box(0.05, p.h * 0.8, 0.5, M.card); g.add(at(leg, 0, p.h * 0.4, 0.26));
     } else cart(g, p);
+    weld(g);
     g.position.set(p.x, 0, p.z); group.add(g); lean.push(0);
     return g;
   });

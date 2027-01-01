@@ -6,7 +6,7 @@ import { MAX_PHONES } from '../src/net/protocol.ts';
 export interface Sock { send(s: string): void; close(code?: number, why?: string): void }
 export type Role = 'screen' | 'phone' | 'board';
 
-interface Phone { id: string; sock: Sock; count: number; since: number }
+interface Phone { id: string; name: string; sock: Sock; count: number; since: number }
 
 const PHONE_MAX_BYTES = 300;
 const PER_SECOND = 40;
@@ -33,7 +33,7 @@ export class Room {
       old?.close(4002, 'replaced');
       sock.send(JSON.stringify({ t: 'room', code: this.code }));
       // A reloaded screen learns who is already in line.
-      for (const id of this.phones.keys()) sock.send(JSON.stringify({ t: 'join', id, name: '' }));
+      for (const p of this.phones.values()) sock.send(JSON.stringify({ t: 'join', id: p.id, name: p.name }));
       return true;
     }
     if (role === 'board') { this.boards.add(sock); if (this.lastBoard) sock.send(this.lastBoard); return true; }
@@ -61,9 +61,10 @@ export class Room {
       const old = this.phones.get(id);
       if (!old && this.phones.size >= MAX_PHONES) { sock.send(JSON.stringify({ t: 'me', view: 'full', name: '', row: 0, place: 0, color: '#888' })); return; }
       if (old && old.sock !== sock) { this.bySock.delete(old.sock); old.sock.close(4002, 'replaced'); }
-      this.phones.set(id, { id, sock, count: 0, since: now });
+      const name = String(m.name ?? '').slice(0, 24);
+      this.phones.set(id, { id, name, sock, count: 0, since: now });
       this.bySock.set(sock, id);
-      this.toScreen({ t: 'join', id, name: String(m.name ?? '').slice(0, 24) });
+      this.toScreen({ t: 'join', id, name });
       return;
     }
     const id = this.bySock.get(sock), p = id ? this.phones.get(id) : undefined;

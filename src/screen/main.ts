@@ -40,7 +40,7 @@ const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) 
 let room = sessionStorage.getItem('nil-room') ?? newCode(), origin = location.origin, local = false;
 try {
   const r = await fetch('/api/booth', { signal: AbortSignal.timeout(2500) });
-  if (r.ok && r.headers.get('content-type')?.includes('json')) { const b = await r.json() as { code: string; origin: string }; room = b.code; origin = b.origin; local = true; }
+  if (r.ok && r.headers.get('content-type')?.includes('json')) { const b = await r.json() as { code?: string; origin?: string }; if (b.code && b.origin) { room = b.code; origin = b.origin; local = true; } }
 } catch { /* not on a booth server: use the online rooms */ }
 
 async function ready(): Promise<void> {

@@ -124,3 +124,11 @@ test('no shirt slips through a runner, whatever the timing', () => {
     assert.equal(r.hits, 1, `start ${i}`);
   }
 });
+
+test('a crowd that joins mid-round all gets in, up to the limit', () => {
+  const b = new Booth(new Line(), 2);
+  b.take();
+  for (let i = 0; i < 40; i++) b.join('phone-' + i, 'P' + i);
+  assert.equal(b.game.runners.length, 24);
+  assert.equal(b.game.runners.filter((r) => r.bot).length, 0);
+});
