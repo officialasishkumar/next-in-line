@@ -60,8 +60,12 @@ export function buildHall(): HallParts {
   const out = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.4), lit('#FFFDF2'));
   out.rotation.y = Math.PI;
   group.add(at(out, 0, 2.2, DOOR_Z + 2.4));
-  for (const x of [-7, -3.5, 0, 3.5, 7]) group.add(at(box(0.22, 4.4, 0.3, M.ink), x, 2.2, DOOR_Z + 1.9));
-  group.add(at(box(14.3, 0.3, 0.34, M.ink), 0, 4.4, DOOR_Z + 1.9));
+  for (const x of [-6.86, -3.5, 0, 3.5, 6.86]) group.add(at(box(0.22, 4.4, 0.3, M.ink), x, 2.2, DOOR_Z + 1.9));
+  group.add(at(box(14.3, 0.3, 0.44, M.ink), 0, 4.4, DOOR_Z + 1.9));
+  // The wall behind the spot. Only the replay looks this way.
+  group.add(at(box(28, 9, 0.5, wall), 0, 4.5, -9.8));
+  group.add(at(box(27, 0.5, 0.1, M.ink), 0, 0.25, -9.5));
+  for (const [x, k] of [[-9, 2], [-3, 4], [3, 0], [9, 3]] as const) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.3), new THREE.MeshStandardMaterial({ map: texture(banner(k)), roughness: 0.9 })); group.add(at(f, x, 5.6, -9.48)); }
   // Booths down both sides.
   const inks = [C.coral, C.mustard, C.sky, C.lilac, '#7ACB5B', '#F58FC0'];
   for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
@@ -76,7 +80,7 @@ export function buildHall(): HallParts {
     b.add(at(disc, -side * 0.03, 3.3, 0));
     group.add(at(b, side * 9.7, 0, z));
   }
-  for (const side of [-1, 1]) group.add(at(box(0.5, 9, 40, wall), side * 13.4, 4.5, 14));
+  for (const side of [-1, 1]) group.add(at(box(0.5, 9, 44, wall), side * 13.4, 4.5, 12));
 
   // Roof: white trusses and skylights.
   const roof = mat('#FFFFFF', { side: THREE.DoubleSide, emissive: '#DDE9EA', emissiveIntensity: 0.5 });

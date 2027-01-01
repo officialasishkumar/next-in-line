@@ -113,7 +113,7 @@ export class View {
     if (shot === 'attract') { e.set(Math.sin(t * 0.16) * 3.4, (tall ? 4 : 3) + Math.sin(t * 0.11) * 0.5, tall ? -8 : -5.2); l.set(Math.sin(t * 0.13) * -1.4, 1.2, 12); }
     if (shot === 'chase') { const h = this.hero(f, hero); e.set(h.x * 0.9 + 0.9, 2.95, h.z + 3.9); l.set(h.x * 0.8, 0.45, h.z - 3); }
     if (shot === 'finish') { const x = this.spot(f, hero); e.set(x - 1.5 + Math.sin(t * 0.35) * 0.25, 1.15, tall ? -7.2 : -5.3); l.set(x + 0.15, hero ? 1.12 : 1.25, 2); }
-    if (shot === 'crowd') { e.set(Math.sin(t * 0.3) * 2.2, 1.8, 19); l.set(0, 1.5, 31); }
+    if (shot === 'crowd') { e.set(Math.sin(t * 0.5) * 0.45, 1.75, tall ? 15.5 : 18.9); l.set(0, tall ? 2.6 : 1.5, 31); }
     const k = cut ? 1 : 1 - Math.exp(-dt * (shot === 'chase' ? 7 : 9));
     this.eye.lerp(e, k); this.look.lerp(l, k);
     this.shake = Math.max(0, this.shake - dt * 4);

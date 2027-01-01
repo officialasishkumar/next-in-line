@@ -51,7 +51,7 @@ kbd { font: inherit; font-size: .5em; font-stretch: 100%; letter-spacing: .03em;
 .pass .row { display: flex; justify-content: center; gap: 1.6em; font-weight: 800; font-size: clamp(20px, 3.2vh, 32px); padding-bottom: 26px; }
 .pass .row span { display: inline-flex; align-items: center; gap: .35em; } .pass .row svg { height: 1.15em; }
 .pass footer { padding: 0 34px 34px; display: grid; gap: 14px; justify-items: center; }
-.pass .beltbtn { font-size: clamp(20px, 3vh, 30px); }
+.pass .beltbtn { font-size: clamp(15px, min(3vh, 4.5vw), 30px); white-space: nowrap; }
 .pass input { font: inherit; font-weight: 850; font-size: clamp(26px, 5vh, 48px); text-align: center; text-transform: uppercase; width: 100%; border: 0; border-bottom: 5px solid var(--ink); padding: .1em; background: none; border-radius: 0; }
 .pass input::placeholder { color: #b4c0c0; }
 .drain { height: 10px; background: var(--ink); transform-origin: left; }

@@ -103,7 +103,7 @@ function paint(): void {
          <div class="choose"><button class="beltbtn" data-do="take">${touch ? '' : icon.mouse}Stop the line</button><button class="beltbtn alt" data-do="sneak">Cut the line${touch ? '' : '<kbd>SPACE</kbd>'}</button></div>${qrCard()}`);
   } else if (b.stage === 'called') {
     const p = b.upNext, name = p?.id === KEY ? 'YOU' : p?.name ?? '';
-    put(`<div class="pass" style="--c:${colorOf(p?.id ?? '')}"><header>Next in line</header><div class="big" style="font-size:${fit(name)}">${esc(name)}</div>
+    put(`<div class="pass side" style="--c:${colorOf(p?.id ?? '')}"><header>Next in line</header><div class="big" style="font-size:${fit(name)}">${esc(name)}</div>
       <footer><button class="beltbtn" data-do="take">${icon.mouse}Take the spot</button></footer><div class="drain"></div></div>`);
   } else if (b.stage === 'play') {
     put(`${b.game.shots ? '' : `<div class="hint">${touch ? icon.tap : icon.mouse}${icon.shirt}</div>`}${qrCard(true)}`);
@@ -216,6 +216,9 @@ function sendPhoto(): void {
   for (const id of to) link.send({ to: id, m: { t: 'photo', jpg } satisfies ToPhone });
 }
 
+/** The person called up stands in front of the others. */
+const steppedOut = (id: string): Frame['runners'][number] => ({ ...(booth.game.runners[0]!), id, x: 1.1, z: 23.5, phase: 'door', timer: 0 });
+
 // ---- the loop -----------------------------------------------------------------------------------
 let live: Frame | null = null, last = performance.now(), replayed = 0, since = 0, lastSecond = 99, sentAt = 0, boardAt = 0, sweepAt = 0;
 function loop(now: number): void {
@@ -240,6 +243,7 @@ function loop(now: number): void {
     if (!photoDone && b.stage === 'replay' && b.clock > b.replayLength + 0.75) sendPhoto();
   } else {
     live = f = frameOf(b.game, b.aim, []);
+    if (b.stage === 'called' && b.called) { hero = b.called; f.runners.push(steppedOut(hero)); }
     shot = b.stage === 'play' ? 'guard' : b.stage === 'called' ? 'crowd' : b.line.people.has(KEY) ? 'guard' : 'attract';
   }
   view.effects(effects, b.stage === 'play');
