@@ -51,13 +51,15 @@ jobs:
           git checkout -- .
           git commit --allow-empty -m "Rehearsal: nothing changes"
           git push origin HEAD:refs/heads/retire-rehearsal
+          # A build that starts is the proof. It then fails, because side branches have no preview set up; main has its own command.
           for i in $(seq 20); do
-            build=$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs" --jq '.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages") | .status + " " + (.conclusion // "")')
-            case "$build" in completed*) break ;; esac
-            sleep 15
+            build=$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs" --jq '.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages") | .id')
+            [ -n "$build" ] && break
+            sleep 10
           done
           git push origin --delete retire-rehearsal
-          echo "Cloudflare on the rehearsal commit: ${build:-no build}"
+          echo "Cloudflare build started by this push: ${build:-none}"
+          [ -n "$build" ]
           curl -sf -o /dev/null -w "The demo is still up: %{http_code}\n" "$DEMO"
 
       - name: Take it offline
