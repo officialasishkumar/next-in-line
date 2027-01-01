@@ -97,7 +97,7 @@ function paint(): void {
   const b = booth, me = b.line.people.has(KEY), r = b.result, top = b.line.board.slice(0, 5);
   document.body.classList.toggle('aiming', b.stage === 'play');
   if (b.stage === 'open') {
-    put(me ? `<div class="hint">${touch ? '' : '<kbd>SPACE</kbd>'}Hold to run</div>`
+    put(me ? `<div class="hint low">${touch ? '' : '<kbd>SPACE</kbd>'}Hold to run</div>`
       : `${top.length ? `<ol class="top">${top.map((s) => `<li>${esc(s.name)}<b>${s.seconds.toFixed(1)}</b></li>`).join('')}</ol>` : ''}
          <div class="choose"><button class="beltbtn" data-do="take">${touch ? '' : icon.mouse}Stop the line</button><button class="beltbtn alt" data-do="sneak">Cut the line${touch ? '' : '<kbd>SPACE</kbd>'}</button></div>${qrCard()}`);
   } else if (b.stage === 'called') {
@@ -105,11 +105,11 @@ function paint(): void {
     put(`<div class="pass" style="--c:${colorOf(p?.id ?? '')}"><header>Next in line</header><div class="big" style="font-size:${fit(name)}">${esc(name)}</div>
       <footer><button class="beltbtn" data-do="take">${icon.mouse}Take the spot</button></footer><div class="drain"></div></div>`);
   } else if (b.stage === 'play') {
-    put(`${b.game.shots ? '' : `<div class="hint">${icon.mouse}${icon.shirt}</div>`}${qrCard(true)}`);
+    put(`${b.game.shots ? '' : `<div class="hint">${touch ? icon.tap : icon.mouse}${icon.shirt}</div>`}${qrCard(true)}`);
   } else if (b.stage === 'replay') {
     put(r?.by ? `<div class="stamp">${r.by === KEY ? 'You' : esc(r.byName)} cut in</div>` : '<div class="stamp">Held the line</div>');
   } else if (b.stage === 'card' && r) {
-    put(`<div class="pass" style="--c:${b.guard && b.guard !== KEY ? colorOf(b.guard) : C.mustard}"><header>${r.seconds >= ROUND_SECONDS ? 'Held the line' : esc(r.guard === 'GUEST' || b.guard === KEY ? 'You held' : r.guard)}</header>
+    put(`<div class="pass side" style="--c:${b.guard && b.guard !== KEY ? colorOf(b.guard) : C.mustard}"><header>${r.seconds >= ROUND_SECONDS ? 'Held the line' : esc(r.guard === 'GUEST' || b.guard === KEY ? 'You held' : r.guard)}</header>
       <div class="big">${r.seconds.toFixed(r.seconds >= ROUND_SECONDS ? 0 : 1)}<small>s</small></div>
       <div class="row"><span>${icon.shirt}${r.tags}</span><span>${icon.cup}#${r.place}</span></div>
       <footer>${b.wantsName ? '<form><input maxlength="10" placeholder="Name" aria-label="Name" autocomplete="off" spellcheck="false"></form>' : ''}<button class="beltbtn" data-do="next">${b.upNext ? 'Next' : 'Again'}</button></footer><div class="drain"></div></div>`);
@@ -236,7 +236,7 @@ function loop(now: number): void {
   const drain = ui.querySelector<HTMLElement>('.drain');
   if (drain) drain.style.transform = `scaleX(${Math.max(0, 1 - b.clock / (b.stage === 'called' ? CALL_SECONDS : b.wantsName ? NAME_SECONDS : CARD_SECONDS))})`;
 
-  if (now - sentAt > 90 && link.up && link.queued < 200_000) { sentAt = now; tell(); }
+  if (now - sentAt > 24 && link.up && link.queued < 200_000) { sentAt = now; tell(); }
   if (now - boardAt > 1000) { boardAt = now; tellBoard(); keyIdle++; if (keyIdle > 40 && b.line.people.has(KEY) && b.stage === 'open') { b.leave(KEY); paint(); } }
   if (now - sweepAt > 4000) { sweepAt = now; for (const id of b.line.sweep(Date.now())) b.leave(id); }
   requestAnimationFrame(loop);

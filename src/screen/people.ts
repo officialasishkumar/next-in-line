@@ -58,6 +58,7 @@ export class BadgePerson {
   private lastZ = 0;
   private shown = '';
   readonly ink: string;
+  tags = true;
 
   constructor(name: string, ink: string, bot: boolean, you = false) {
     this.ink = ink;
@@ -125,7 +126,7 @@ export class BadgePerson {
     this.tilt.rotation.x = this.fall * 1.28; this.tilt.position.y = this.fall * 0.16;
     this.tilt.rotation.z = this.fall * Math.sin(x * 5) * 0.4;
     this.shirt.visible = down; if (down) { const s = 0.5 + this.fall * 0.62; this.shirt.scale.set(s, s, 1); }
-    this.tag.visible = !!this.tag.userData.on && (this.tag.userData.you || low);
+    this.tag.visible = this.tags && !!this.tag.userData.on && (this.tag.userData.you || low);
     if (this.tag.visible) { const s = 0.9 + z * 0.052; this.tag.scale.set(s * 1.5, s * 0.44, 1); this.tag.position.y = (low ? 1.6 : 1.95) + s * 0.24; }
     void timer;
   }

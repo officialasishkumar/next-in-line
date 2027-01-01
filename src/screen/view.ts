@@ -110,7 +110,7 @@ export class View {
     this.shot = shot;
     if (shot === 'guard') { e.set(f.aim.x * 0.02, tall ? 3.4 : 2.45, tall ? -7.5 : -3.9); l.set(f.aim.x * 0.05, 1.0, 12); }
     if (shot === 'attract') { e.set(Math.sin(t * 0.16) * 3.4, (tall ? 4 : 3) + Math.sin(t * 0.11) * 0.5, tall ? -8 : -5.2); l.set(Math.sin(t * 0.13) * -1.4, 1.2, 12); }
-    if (shot === 'chase') { const h = this.hero(f, hero); e.set(h.x * 0.9 + 1.1, 2.25, h.z + 3.7); l.set(h.x * 0.75, 0.75, h.z - 3.5); }
+    if (shot === 'chase') { const h = this.hero(f, hero); e.set(h.x * 0.9 + 0.9, 2.95, h.z + 3.9); l.set(h.x * 0.8, 0.45, h.z - 3); }
     if (shot === 'finish') { const x = this.spot(f, hero); e.set(x - 1.5 + Math.sin(t * 0.35) * 0.25, 1.15, tall ? -7.2 : -5.3); l.set(x + 0.15, hero ? 1.12 : 1.25, 2); }
     if (shot === 'crowd') { e.set(Math.sin(t * 0.3) * 2.2, 1.8, 19); l.set(0, 1.5, 31); }
     const k = cut ? 1 : 1 - Math.exp(-dt * (shot === 'chase' ? 7 : 9));
@@ -137,7 +137,7 @@ export class View {
       if (!p) { p = new BadgePerson(w.name, colorOf(r.id, w.bot), w.bot, r.id === this.you); this.people.set(r.id, p); this.scene.add(p.group); }
       p.name(w.name, w.bot, r.id === this.you);
       p.pose(r.x, r.z, r.phase, r.timer, f.time, dt);
-      p.group.visible = true;
+      p.tags = shot === 'guard' || shot === 'attract';
     }
     // The finish: the winner leaps over the line into the spot and the guard is pushed out.
     const fin = shot === 'finish', k = fin ? 1 - (1 - Math.min(1, done)) ** 3 : 0, x = this.spot(f, hero), win = hero ? f.runners.find((r) => r.id === hero) : undefined;
@@ -190,7 +190,7 @@ export class View {
     const W = 1080, H = 1080, size = new THREE.Vector2(); this.renderer.getSize(size);
     this.renderer.setPixelRatio(1); this.renderer.setSize(W, H, false);
     const a = this.camera.aspect;
-    this.aimCamera('finish', f, 0, 1, hero); this.lens(1);
+    this.aimCamera('finish', f, 0, 1, hero); this.camera.fov = 45; this.camera.aspect = 1; this.camera.updateProjectionMatrix();
     this.pose(f, 0.001, 'finish', hero, done); this.renderer.render(this.scene, this.camera);
     const out = canvas(W, 1350, (c) => {
       c.fillStyle = '#fff'; c.fillRect(0, 0, W, 1350);

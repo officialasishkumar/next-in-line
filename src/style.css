@@ -57,10 +57,14 @@ kbd { font: inherit; font-size: .5em; font-stretch: 100%; letter-spacing: .03em;
 .drain { height: 10px; background: var(--ink); transform-origin: left; }
 .hint { left: 50%; top: 31vh; transform: translateX(-50%); background: #fff; border-radius: 12px; font-weight: 850; font-size: clamp(20px, 2.1vw, 38px); padding: .5em .8em; display: flex; gap: .6em; align-items: center; text-transform: uppercase; box-shadow: 0 10px 30px rgb(0 0 0 / .28); }
 .hint svg { height: 1.3em; }
+@media (min-aspect-ratio: 13/10) { .pass.side { left: 69%; } }
+.hint.low { top: auto; bottom: 6vh; }
 .stamp { left: 50%; top: 9vh; transform: translateX(-50%) rotate(-2deg); background: var(--belt); color: #fff; font-weight: 880; font-stretch: 112%; text-transform: uppercase; white-space: nowrap; font-size: clamp(30px, 5.4vw, 104px); line-height: 1; padding: .22em .45em; animation: stamp .35s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes stamp { from { transform: translateX(-50%) rotate(-7deg) scale(1.7); opacity: 0; } }
 .round { position: fixed; right: 18px; top: 18px; width: 46px; height: 46px; border-radius: 50%; background: rgb(16 38 43 / .7); color: #fff; display: grid; place-items: center; padding: 0; } .round svg { width: 24px; }
 @media (max-width: 760px), (max-aspect-ratio: 1) {
   .choose { flex-direction: column; width: min(86vw, 420px); } .choose .beltbtn { justify-content: center; font-size: 24px; } .screen .qr, .choose kbd { display: none; } .top { bottom: auto; top: 16px; left: 14px; font-size: 14px; }
 }
+@media (pointer: coarse) { #cross { opacity: 0 !important; } .aiming #cross.pop { opacity: 1 !important; } }
+@media (max-aspect-ratio: 1) { .hint { top: auto; bottom: 24vh; } .stamp { top: 14vh; font-size: 11vw; } }
 @media (prefers-reduced-motion: reduce) { .pass, .stamp { animation-duration: .01s; } }
