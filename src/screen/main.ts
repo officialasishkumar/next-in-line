@@ -117,7 +117,13 @@ function paint(): void {
     if (b.wantsName && !touch) ui.querySelector('input')?.focus();
   }
 }
-const fit = (n: string) => `min(${[...n].length > 6 ? 11 : 17}vh, ${Math.round(112 / Math.max(4, [...n].length))}vw, ${Math.round(820 / Math.max(4, [...n].length))}px)`;
+/** The biggest type that fits the card. The card is as wide as `.pass` in style.css. */
+const ruler = document.createElement('canvas').getContext('2d')!;
+function fit(n: string): string {
+  ruler.font = '870 100px "Archivo Variable", "Noto Sans", sans-serif';
+  const card = Math.min(560, innerWidth * 0.88, innerHeight * 0.74);
+  return `${Math.floor(Math.min(innerHeight * 0.17, card * 0.84 / (ruler.measureText(n).width / 100)))}px`;
+}
 
 ui.addEventListener('click', (e) => {
   const d = (e.target as HTMLElement).closest<HTMLElement>('[data-do]')?.dataset.do;
