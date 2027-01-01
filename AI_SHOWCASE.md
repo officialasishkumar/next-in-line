@@ -31,6 +31,8 @@ The first run found 66 things. All tests were passing at the time. It now finds 
 
 ## Run configurations
 
+![WebStorm with the connection file open, no problems found, and the run menu loaded](docs/webstorm.jpg)
+
 Open the folder in WebStorm and the run menu holds every part, saved in [`.run`](.run): **Booth**, **Dev**, **Rules and relay tests**, **Booth with the internet cut off**, **Balance** and **Inspect**. The agent and the person start the same things the same way.
 
 ## The rest of the loop
