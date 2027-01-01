@@ -1,0 +1,10 @@
+node_modules
+dist
+.wrangler
+booth-data
+shots
+*.log
+.DS_Store
+.idea/workspace.xml
+.idea/shelf
+.idea/httpRequests

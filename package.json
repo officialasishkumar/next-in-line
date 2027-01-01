@@ -1,0 +1,37 @@
+{
+  "name": "next-in-line",
+  "version": "1.0.0",
+  "description": "The booth game where you win by cutting the line.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "booth": "node server/booth.ts",
+    "start": "npm run build && npm run booth",
+    "test": "node --test tests/*.test.ts",
+    "balance": "node tools/balance.ts",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "qrcode": "^1.5.4",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}
